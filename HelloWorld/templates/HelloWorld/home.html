@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Website</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <div class="navbar d-flex justify-content-between px-5 py-3 border-bottom bg-white">
+        <div><strong>NG Rathi Realty Group</strong></div>
+        <div>
+            <a href="/" class="text-decoration-none text-dark fw-semibold mx-3">Home</a>
+            <a href="#" class="text-decoration-none text-dark fw-semibold mx-3">About</a>
+            <a href="#" class="text-decoration-none text-dark fw-semibold mx-3">Services</a>
+            <a href="#" class="text-decoration-none text-dark fw-semibold mx-3">Contact</a>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <div class="hero d-flex justify-content-center align-items-center text-white"
+     style="height: 90vh; background: url('{% static 'HelloWorld/Ng-image.png' %}') center/cover no-repeat;">
+<!--<h1 class="display-4 text-white text-center" style="-->
+<!--    text-shadow: 3px 3px 8px rgba(0,0,0,0.7);-->
+<!--    background-color: rgba(0, 0, 0, 0.4);-->
+<!--    padding: 20px;-->
+<!--    border-radius: 10px;-->
+<!--">-->
+<!--    Welcome to Our Website-->
+<!--</h1>-->
+    </div>
+    <!-- Floating Chat Button -->
+    <div id="chat-btn" class="position-fixed bottom-0 end-0 m-4 bg-primary text-white rounded-circle d-flex justify-content-center align-items-center" style="width: 65px; height: 65px; font-size: 30px; cursor: pointer; z-index: 9999;">💬</div>
+
+    <!-- Chat Popup Box -->
+    <div id="chat-box" class="position-fixed bottom-0 end-0 mb-5 me-4 bg-white rounded shadow" style="width: 350px; height: 450px; display: none; flex-direction: column; overflow: hidden; z-index: 10000;">
+        <div id="chat-header" class="bg-primary text-white text-center fw-bold p-2">Chat with us</div>
+        <button id="chat-close" class="btn-close position-absolute top-0 end-0 m-2" style="background: transparent;"></button>
+        <div id="chat-messages" class="p-2 overflow-auto" style="height: 330px; font-size: 14px;"></div>
+        <div id="chat-input-area" class="d-flex">
+            <input id="chat-input" type="text" class="form-control" placeholder="Type your message...">
+            <button id="chat-send" class="btn btn-primary fw-bold">Send</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("chat-btn").onclick = function () {
+            const box = document.getElementById("chat-box");
+            box.style.display = (box.style.display === "none" || box.style.display === "") ? "flex" : "none";
+        };
+        document.getElementById("chat-close").onclick = function () {
+            document.getElementById("chat-box").style.display = "none";
+        };
+        document.getElementById("chat-send").onclick = function () {
+            sendMessage();
+        };
+        document.getElementById("chat-input").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        function sendMessage() {
+            let text = document.getElementById("chat-input").value;
+            if (text.trim() === "") return;
+            showUserMessage(text);
+            document.getElementById("chat-input").value = "";
+
+            fetch("http://localhost:5005/webhooks/rest/webhook", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sender: "user", message: text })
+            })
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(msg => {
+                    if (msg.text) showBotMessage(msg.text);
+                });
+            })
+            .catch(err => {
+                showBotMessage("⚠ Error connecting to Rasa server.");
+            });
+        }
+
+        function showUserMessage(msg) {
+            let box = document.getElementById("chat-messages");
+            box.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function showBotMessage(msg) {
+            let box = document.getElementById("chat-messages");
+            box.innerHTML += `<p><b>Bot:</b> ${msg}</p>`;
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+<footer class="bg-dark text-white pt-5 pb-3 mt-5">
+  <div class="container">
+    <div class="row">
+      <!-- Corporate Office -->
+      <div class="col-md-4 mb-4">
+        <h5 class="text-uppercase">Corporate Office</h5>
+        <p>📞 +91 83800 08338</p>
+        <p>📞 +91 83808 09800</p>
+        <p>✉️ info@ngrathirealty.com</p>
+        <p>📍 Office no. 1, 1st Floor, Prestige Point 283,<br>Shukrawar Peth, Pune, Maharashtra 411002</p>
+      </div>
+
+      <!-- Engineering & Contracting -->
+      <div class="col-md-4 mb-4">
+        <h5 class="text-uppercase">Engineering & Contracting</h5>
+        <p>✉️ purchase@ngrathirealty.com</p>
+        <h5 class="mt-4">Follow Us</h5>
+        <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+        <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
+      </div>
+
+      <!-- Enquiry & Branding -->
+      <div class="col-md-4 mb-4 text-md-end">
+        <a href="#" class="btn btn-outline-light mb-3">ENQUIRE NOW</a><br>
+        <a href="#" class="text-white me-2"><i class="bi bi-whatsapp" style="font-size: 1.5rem;"></i></a>
+        <p class="mt-3"><small>Powered by AA Group</small></p>
+      </div>
+    </div>
+    <hr class="border-light">
+    <div class="text-center">
+      <small>&copy; 2025 NG Rathi Realty Group. All rights reserved.</small>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+

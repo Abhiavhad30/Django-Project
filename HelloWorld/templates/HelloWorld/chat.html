@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Website with Chatbot</title>
+
+<style>
+/* ---- Floating Chat Button ---- */
+#chat-btn {
+    width: 65px;
+    height: 65px;
+    background-color: #4a4af7;
+    border-radius: 50%;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* ---- Chat Box ---- */
+#chat-box {
+    width: 350px;
+    height: 450px;
+    background: white;
+    position: fixed;
+    bottom: 100px;
+    right: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.3);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#chat-header {
+    background: #4a4af7;
+    padding: 10px;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+}
+
+#chat-messages {
+    padding: 10px;
+    height: 330px;
+    overflow-y: auto;
+}
+
+#chat-input-area {
+    display: flex;
+}
+
+#chat-input {
+    width: 80%;
+    padding: 8px;
+    border: none;
+}
+
+#chat-send {
+    width: 20%;
+    background: #4a4af7;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Welcome to My Website</h1>
+<p>Ask our bot anything from bottom-right corner!</p>
+
+<!-- Floating Button -->
+<div id="chat-btn">💬</div>
+
+<!-- Chat Box -->
+<div id="chat-box">
+    <div id="chat-header">Chat with us</div>
+    <div id="chat-messages"></div>
+
+    <div id="chat-input-area">
+        <input id="chat-input" type="text" placeholder="Type a message...">
+        <button id="chat-send">Send</button>
+    </div>
+</div>
+
+<script>
+// Toggle chat window
+document.getElementById("chat-btn").onclick = function () {
+    const box = document.getElementById("chat-box");
+    box.style.display = (box.style.display === "none" || box.style.display === "") ? "flex" : "none";
+};
+
+// Send message to Rasa REST API
+document.getElementById("chat-send").onclick = function () {
+    sendMessage();
+};
+
+function sendMessage() {
+    let text = document.getElementById("chat-input").value;
+    if (text.trim() === "") return;
+
+    showUserMessage(text);
+    document.getElementById("chat-input").value = "";
+
+    fetch("http://localhost:5005/webhooks/rest/webhook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: "user", message: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+        data.forEach(msg => {
+            if (msg.text) showBotMessage(msg.text);
+        });
+    });
+}
+
+// UI helpers
+function showUserMessage(msg) {
+    let box = document.getElementById("chat-messages");
+    box.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+function showBotMessage(msg) {
+    let box = document.getElementById("chat-messages");
+    box.innerHTML += `<p><b>Bot:</b> ${msg}</p>`;
+    box.scrollTop = box.scrollHeight;
+}
+</script>
+
+</body>
+</html>
